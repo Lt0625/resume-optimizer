@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background-color: #f1f5f9;
+}
+
+/* ==================== A4 纸张模拟 ==================== */
+.a4-paper {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  font-size: var(--font-size, 10.5pt);
+  line-height: var(--line-height, 1.45);
+  padding: var(--page-padding, 15mm);
+  color: #1f2937;
+  font-family: var(--font-family, inherit);
+}
+
+.a4-paper .resume-section {
+  margin-bottom: var(--section-gap, 0.9em);
+}
+
+.a4-paper h1 { font-size: 1.9em; font-weight: 700; }
+.a4-paper h2 { font-size: 1.15em; font-weight: 600; }
+.a4-paper h3 { font-size: 1em; font-weight: 600; }
+.a4-paper ul { list-style: disc; padding-left: 1.2em; }
+.a4-paper ul li { margin-bottom: 0.15em; }
+
+/* ==================== 打印样式 ==================== */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+  .no-print { display: none !important; }
+  .print-area { display: block !important; }
+  .a4-paper {
+    width: 210mm;
+    height: 297mm;
+    margin: 0;
+    padding: var(--page-padding, 15mm);
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-after: avoid;
+  }
+}

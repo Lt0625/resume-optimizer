@@ -1,0 +1,126 @@
+const mockResume = {
+  title: '李明-高级前端工程师',
+  template: 'classic',
+  themeColor: '#1e40af',
+  fontStyle: 'sans',
+  showAvatar: true,
+  layout: {
+    mode: 'auto',
+    level: 'standard',
+    manual: { fontSize: '10.5pt', lineHeight: 1.45, sectionGap: '0.9em', padding: '15mm' },
+  },
+  basic_info: {
+    name: '李明',
+    title: '高级前端工程师',
+    email: 'liming.dev@email.com',
+    phone: '139-1234-5678',
+    location: '北京',
+    summary: '5年前端开发经验，专注于React技术栈，在大型SPA和企业级中后台系统有丰富实践。擅长性能优化和团队协作，曾主导多个核心项目并取得显著业务价值。',
+    avatar: '',
+  },
+  education: [
+    {
+      id: 'edu-1',
+      school: '北京理工大学',
+      degree: '本科',
+      major: '软件工程',
+      startDate: '2015.09',
+      endDate: '2019.06',
+      description: 'GPA 3.8/4.0，连续3年获得校级奖学金，担任计算机协会技术部长',
+    },
+    {
+      id: 'edu-2',
+      school: '清华大学',
+      degree: '硕士',
+      major: '计算机技术',
+      startDate: '2019.09',
+      endDate: '2021.06',
+      description: '研究方向为Web性能优化，发表EI论文1篇，获优秀毕业生称号',
+    },
+  ],
+  experience: [
+    {
+      id: 'exp-1',
+      company: '字节跳动',
+      position: '高级前端工程师',
+      startDate: '2021.07',
+      endDate: '至今',
+      bullets: [
+        '负责抖音创作者平台前端架构设计，采用微前端架构，服务50+业务线，研发效率提升40%',
+        '主导前端监控系统建设，搭建Lighthouse自动化检测体系，核心页面性能提升35%',
+        '设计并实现可视化搭建平台，支持拖拽式页面生成，月均生成页面2000+',
+        '培养初中级工程师5人，建立前端知识分享机制，组织技术培训20+场',
+      ],
+    },
+    {
+      id: 'exp-2',
+      company: '阿里巴巴',
+      position: '前端开发工程师',
+      startDate: '2019.07',
+      endDate: '2021.06',
+      bullets: [
+        '参与淘宝商家后台系统开发，负责订单管理和数据分析模块，支撑日均千万级订单处理',
+        '封装通用组件库包含30+组件，在团队内推广使用，代码复用率达60%',
+        '优化首屏加载策略，通过SSR和代码分割，页面加载时间从4s降至1.5s',
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: 'prj-1',
+      name: '抖音创作者平台',
+      role: '技术负责人',
+      startDate: '2022.01',
+      endDate: '至今',
+      description: '面向抖音创作者的一站式服务平台，集成了视频管理、数据分析、收益变现等功能，日活用户突破100万',
+      tech: ['React', 'TypeScript', 'Vite', 'Ant Design Pro', 'Zustand', 'Webpack'],
+    },
+    {
+      id: 'prj-2',
+      name: '前端性能监控平台',
+      role: '核心开发',
+      startDate: '2021.09',
+      endDate: '2022.06',
+      description: '自研前端监控系统，支持页面性能、接口监控、错误追踪和用户行为分析，告警准确率达95%',
+      tech: ['React', 'Node.js', 'Kafka', 'ElasticSearch', 'Grafana'],
+    },
+    {
+      id: 'prj-3',
+      name: '可视化搭建引擎',
+      role: '技术负责人',
+      startDate: '2023.03',
+      endDate: '2023.12',
+      description: '低代码页面搭建平台，支持拖拽组件、配置数据源、绑定事件，降低页面开发周期70%',
+      tech: ['Vue3', 'TypeScript', 'Monaco Editor', 'Nest.js', 'MongoDB'],
+    },
+    {
+      id: 'prj-4',
+      name: 'React组件库生态',
+      role: 'Maintainer',
+      startDate: '2020.06',
+      endDate: '2022.12',
+      description: '开源React组件库，包含50+高质量组件，GitHub Star 2.3k，npm周下载量10万+',
+      tech: ['React', 'TypeScript', 'Storybook', 'Rollup', 'Vitest'],
+    },
+  ],
+  skills: [
+    { id: 'sk-1', name: 'React / React Native', level: 5 },
+    { id: 'sk-2', name: 'TypeScript', level: 5 },
+    { id: 'sk-3', name: 'Vue 3', level: 4 },
+    { id: 'sk-4', name: 'Node.js / Express / Nest', level: 4 },
+    { id: 'sk-5', name: 'Webpack / Vite / Rollup', level: 4 },
+    { id: 'sk-6', name: '性能优化', level: 5 },
+    { id: 'sk-7', name: '微前端架构', level: 4 },
+    { id: 'sk-8', name: '前端监控与调试', level: 5 },
+    { id: 'sk-9', name: 'Git / CI/CD', level: 4 },
+    { id: 'sk-10', name: '数据库 / Redis', level: 3 },
+  ],
+  moduleOrder: ['experience', 'projects', 'education', 'skills'],
+  updatedAt: Date.now(),
+};
+
+// 注入到 localStorage
+localStorage.setItem('resume_data', JSON.stringify(mockResume));
+
+// 刷新页面以加载新数据
+location.reload();

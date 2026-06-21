@@ -1,0 +1,12 @@
+- [x] Checkpoint 1: 手动排版模式下，字号下拉控件可正常选择并实时更新预览
+- [x] Checkpoint 2: 手动排版模式下，行距滑杆可正常调节并实时更新预览
+- [x] Checkpoint 3: 手动排版模式下，模块间距和页面内边距输入可正常修改并实时更新预览
+- [x] Checkpoint 4: 内容长度超过2500字时，预览区显示超量警告提示
+- [x] Checkpoint 5: 内容减少到2500字以下时，超量警告自动消失
+- [x] Checkpoint 6: 头像形状切换按钮可正常切换圆形/方形
+- [x] Checkpoint 7: 切换头像形状后，预览区和上传组件的头像保持一致
+- [x] Checkpoint 8: 手机端(<768px)显示单栏布局，表单与预览可通过Tab切换
+- [x] Checkpoint 9: 所有表单控件在移动端可正常操作
+- [x] Checkpoint 10: contentScore单元测试全部通过
+- [x] Checkpoint 11: autoLayout单元测试全部通过
+- [x] Checkpoint 12: storage单元测试全部通过

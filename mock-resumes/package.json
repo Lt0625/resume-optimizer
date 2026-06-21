@@ -1,0 +1,12 @@
+{
+  "name": "generate-mock-resumes",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate-mock-resumes.mjs"
+  },
+  "dependencies": {
+    "docx": "^8.5.0",
+    "pdfkit": "^0.13.0"
+  }
+}
