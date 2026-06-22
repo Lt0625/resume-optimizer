@@ -1,0 +1,191 @@
+%% Phase 2B Sequence Diagrams - 关键流程时序图
+%% Source: PHASE2B_ARCHITECTURE.md Section 4
+
+%% ========== 4.1 应用启动 + 数据迁移流程 ==========
+sequenceDiagram
+    participant App as App.tsx
+    participant Provider as ResumeProvider
+    participant Storage as storage.ts
+    participant Migration as migration.ts
+    participant LS as LocalStorage
+    participant Reducer as resumeReducer
+
+    App->>Provider: 挂载 ResumeProvider
+    Provider->>Storage: loadCollection(defaultCollection)
+    Storage->>LS: getItem('resume-store-v2')
+    
+    alt v2 数据存在
+        LS-->>Storage: JSON string
+        Storage->>Storage: JSON.parse + 合并 fallback
+        Storage-->>Provider: ResumeCollection
+    else v2 不存在
+        Storage->>Migration: needsMigration()
+        Migration->>LS: getItem('resume-migrated')
+        Migration->>LS: getItem('resume-draft-v1')
+        
+        alt v1 数据存在且未迁移
+            LS-->>Migration: v1 JSON string
+            Migration->>Migration: migrateV1ToV2()
+            Note over Migration: 生成 resume ID<br/>包装为 ResumeCollection
+            Migration-->>Storage: ResumeCollection
+            Storage->>LS: setItem('resume-store-v2', JSON)
+            Storage->>LS: setItem('resume-migrated', 'true')
+            Note over LS: 保留 resume-draft-v1 不删除（回退保险）
+            Storage-->>Provider: ResumeCollection
+        else v1 不存在（全新用户）
+            Storage-->>Provider: defaultCollection
+        end
+    end
+    
+    Provider->>Reducer: useReducer(resumeReducer, collection)
+    Reducer-->>Provider: [collection, dispatch]
+    Provider->>Provider: const resume = collection.resumes[collection.activeId]
+    Provider-->>App: Context { resume, collection, dispatch }
+    
+    Note over Provider,Storage: collection 变化时触发自动保存
+    Provider->>Storage: saveCollection(collection) [debounce 500ms]
+    Storage->>LS: setItem('resume-store-v2', JSON)
+
+%% ========== 4.2 创建新简历流程 ==========
+sequenceDiagram
+    participant User as 用户
+    participant Dialog as CreateResumeDialog
+    participant Ctx as ResumeContext
+    participant Reducer as resumeReducer
+    participant Provider as ResumeProvider
+    participant Storage as storage.ts
+
+    User->>Dialog: 选择创建方式（空白/模板/复制）
+    
+    alt 空白简历
+        Dialog->>Ctx: dispatch({ type: 'CREATE_RESUME' })
+    else 从模板创建
+        Dialog->>Ctx: dispatch({ type: 'CREATE_RESUME', template: 'tech-blue' })
+    else 复制现有简历
+        Dialog->>Ctx: dispatch({ type: 'CREATE_RESUME', fromResumeId: 'resume-xxx' })
+    end
+    
+    Ctx->>Reducer: resumeReducer(state, action)
+    
+    alt CREATE_RESUME (空白/模板)
+        Reducer->>Reducer: createBlankResume(template, title)
+        Note over Reducer: 生成新 resume 对象<br/>含 id, createdAt
+        Reducer->>Reducer: state.resumes[newId] = newResume
+        Reducer->>Reducer: state.activeId = newId
+    else CREATE_RESUME (复制)
+        Reducer->>Reducer: duplicateResume(state.resumes[fromResumeId])
+        Note over Reducer: 深拷贝 + 重新生成所有条目 ID<br/>title 加 "(副本)" 后缀
+        Reducer->>Reducer: state.resumes[newId] = duplicatedResume
+        Reducer->>Reducer: state.activeId = newId
+    end
+    
+    Reducer-->>Ctx: newCollection (state 不可变更新)
+    Ctx-->>Provider: 触发 re-render
+    Provider->>Provider: resume = collection.resumes[collection.activeId]
+    Provider->>Storage: saveCollection(collection) [debounce]
+    
+    Note over Dialog: 可选：导航到 /editor/:newId
+    Dialog->>Dialog: navigate(`/editor/${newId}`)
+
+%% ========== 4.3 切换简历流程 ==========
+sequenceDiagram
+    participant User as 用户
+    participant Switcher as ResumeSwitcher / ListPanel
+    participant Ctx as ResumeContext
+    participant Reducer as resumeReducer
+    participant Provider as ResumeProvider
+    participant Storage as storage.ts
+    participant Router as React Router
+
+    User->>Switcher: 点击目标简历卡片/选项
+    
+    alt 从列表面板切换
+        Switcher->>Switcher: navigate(`/editor/${targetId}`)
+        Switcher->>Ctx: dispatch({ type: 'SWITCH_RESUME', id: targetId })
+    else 从工具栏下拉切换
+        Switcher->>Ctx: dispatch({ type: 'SWITCH_RESUME', id: targetId })
+        Switcher->>Switcher: navigate(`/editor/${targetId}`)
+    end
+    
+    Ctx->>Reducer: resumeReducer(state, { type: 'SWITCH_RESUME', id })
+    Reducer->>Reducer: 验证 id 存在于 state.resumes
+    Reducer->>Reducer: state.activeId = id
+    Reducer-->>Ctx: newCollection (仅 activeId 变化)
+    
+    Note over Ctx: resume 派生值更新为新 active 简历
+    Ctx-->>Provider: 触发 re-render
+    Provider->>Provider: resume = collection.resumes[newActiveId]
+    
+    Note over Provider: 所有消费 resume 的组件<br/>自动渲染新简历内容
+    
+    Provider->>Storage: saveCollection(collection) [debounce]
+    
+    Note over Router: URL 同步更新为 /editor/:targetId
+
+%% ========== 4.4 删除简历流程 ==========
+sequenceDiagram
+    participant User as 用户
+    participant Panel as ResumeListPanel
+    participant Ctx as ResumeContext
+    participant Reducer as resumeReducer
+    participant Provider as ResumeProvider
+
+    User->>Panel: 点击删除按钮
+    Panel->>Panel: 检查 collection.resumes 数量
+    
+    alt 仅剩 1 份简历
+        Panel->>Panel: showToast('至少保留一份简历', 'error')
+        Note over Panel: 阻止删除
+    else 多份简历
+        Panel->>Panel: 显示二次确认对话框
+        User->>Panel: 确认删除
+        Panel->>Ctx: dispatch({ type: 'DELETE_RESUME', id: targetId })
+        
+        Ctx->>Reducer: resumeReducer(state, { type: 'DELETE_RESUME', id })
+        Reducer->>Reducer: delete state.resumes[id]
+        
+        alt 删除的是 activeId
+            Reducer->>Reducer: 选择新的 activeId
+            Note over Reducer: 优先选最近 updated 的简历<br/>fallback: Object.keys(resumes)[0]
+            Reducer->>Reducer: state.activeId = newActiveId
+        end
+        
+        Reducer-->>Ctx: newCollection
+        Ctx-->>Provider: 触发 re-render
+        Provider->>Provider: resume = collection.resumes[newActiveId]
+        
+        Note over Panel: 若删除的是当前编辑简历<br/>导航到 /editor/:newActiveId
+        Panel->>Panel: navigate(`/editor/${newActiveId}`)
+    end
+
+%% ========== 4.5 编辑简历内容流程（验证现有 Action 兼容性）==========
+sequenceDiagram
+    participant User as 用户
+    participant Form as BasicInfoForm (示例)
+    participant Ctx as ResumeContext
+    participant Reducer as resumeReducer
+    participant Provider as ResumeProvider
+    participant Storage as storage.ts
+
+    User->>Form: 修改姓名输入框
+    Form->>Ctx: dispatch({ type: 'UPDATE_BASIC', field: 'name', value: '李四' })
+    
+    Ctx->>Reducer: resumeReducer(state, action)
+    
+    Note over Reducer: 关键变化：操作对象从 state 变为 state.resumes[state.activeId]
+    Reducer->>Reducer: const active = state.resumes[state.activeId]
+    Reducer->>Reducer: const updated = { ...active, basic_info: { ...active.basic_info, name: '李四' } }
+    Reducer->>Reducer: const resumes = { ...state.resumes, [state.activeId]: updated }
+    Reducer-->>Ctx: { ...state, resumes, version: 2 }
+    
+    Ctx-->>Provider: 触发 re-render
+    Provider->>Provider: resume = collection.resumes[collection.activeId]
+    Note over Provider: resume.basic_info.name === '李四' ✓
+    
+    Provider->>Storage: saveCollection(collection) [debounce 500ms]
+    Storage->>Storage: JSON.stringify(collection)
+    Storage->>Storage: checkStorageCapacity()
+    alt 容量不足
+        Storage-->>Provider: 容量告警
+        Provider->>Provider: showToast('存储空间不足', 'error')
+    end

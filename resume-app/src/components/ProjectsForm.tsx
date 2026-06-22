@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react';
-import { useResume } from '../store/ResumeContext';
+import { useResume } from '../store/useResume';
 import { BulletWithScore } from './BulletWithScore';
 import { AIEnhanceButton } from './AIEnhanceModal';
 

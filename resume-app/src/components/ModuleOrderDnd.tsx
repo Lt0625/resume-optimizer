@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useResume } from '../store/ResumeContext';
+import { useResume } from '../store/useResume';
 import type { ModuleName } from '../types/resume';
 
 const moduleMeta: Record<ModuleName, { label: string; icon: React.ComponentType<{ size?: number; className?: string }> }> = {

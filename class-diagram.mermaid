@@ -1,0 +1,120 @@
+%% Phase 2B Class Diagram - 多简历管理数据结构与接口
+%% Source: PHASE2B_ARCHITECTURE.md Section 3
+
+classDiagram
+    class Resume {
+        +id: string
+        +title: string
+        +template: TemplateId
+        +themeColor: string
+        +fontStyle: FontStyle
+        +showAvatar: boolean
+        +avatarShape: AvatarShape
+        +layout: Layout
+        +basic_info: BasicInfo
+        +education: EducationItem[]
+        +experience: ExperienceItem[]
+        +projects: ProjectItem[]
+        +skills: SkillItem[]
+        +moduleOrder: ModuleName[]
+        +createdAt: number
+        +updatedAt: number
+    }
+
+    class ResumeMeta {
+        +id: string
+        +title: string
+        +createdAt: number
+        +updatedAt: number
+    }
+
+    class ResumeCollection {
+        +version: number
+        +resumes: Record~string, Resume~
+        +activeId: string
+    }
+
+    class ResumeAction {
+        <<union type>>
+        UPDATE_BASIC
+        ADD_EDUCATION
+        UPDATE_EDUCATION
+        REMOVE_EDUCATION
+        ADD_EXPERIENCE
+        UPDATE_EXPERIENCE
+        REMOVE_EXPERIENCE
+        ADD_PROJECT
+        UPDATE_PROJECT
+        REMOVE_PROJECT
+        ADD_SKILL
+        UPDATE_SKILL
+        REMOVE_SKILL
+        SET_TEMPLATE
+        SET_THEME_COLOR
+        SET_FONT_STYLE
+        TOGGLE_AVATAR
+        SET_AVATAR_SHAPE
+        SET_LAYOUT_MODE
+        SET_LAYOUT_LEVEL
+        SET_LAYOUT_MANUAL
+        REORDER_MODULES
+        IMPORT_RESUME
+        RESET
+        CREATE_RESUME
+        SWITCH_RESUME
+        DELETE_RESUME
+        DUPLICATE_RESUME
+        RENAME_RESUME
+    }
+
+    class resumeReducer {
+        +resumeReducer(state: ResumeCollection, action: ResumeAction) ResumeCollection
+    }
+
+    class ResumeContextValue {
+        +resume: Resume
+        +collection: ResumeCollection
+        +dispatch: Dispatch~ResumeAction~
+    }
+
+    class ResumeProvider {
+        +ResumeProvider(children: ReactNode) JSX.Element
+    }
+
+    class StorageService {
+        +loadCollection(fallback: ResumeCollection) ResumeCollection
+        +saveCollection(collection: ResumeCollection, debounceMs?: number) void
+        +clearCollection() void
+        +loadResume(fallback: Resume) Resume
+        +checkStorageCapacity() StorageCapacity
+    }
+
+    class MigrationService {
+        +needsMigration() boolean
+        +migrateV1ToV2() ResumeCollection
+    }
+
+    class ResumeListPanel {
+        +ResumeListPanel(props) JSX.Element
+    }
+
+    class CreateResumeDialog {
+        +CreateResumeDialog(props) JSX.Element
+    }
+
+    class ResumeSwitcher {
+        +ResumeSwitcher() JSX.Element
+    }
+
+    ResumeCollection "1" *-- "many" Resume : resumes
+    Resume ..> ResumeMeta : toMeta() derives
+    resumeReducer ..> ResumeCollection : operates on
+    resumeReducer ..> ResumeAction : handles
+    ResumeProvider ..> ResumeContextValue : provides
+    ResumeProvider ..> resumeReducer : uses
+    ResumeProvider ..> StorageService : load/save
+    StorageService ..> MigrationService : delegates on miss
+    MigrationService ..> ResumeCollection : produces
+    ResumeListPanel ..> ResumeContextValue : consumes collection
+    CreateResumeDialog ..> ResumeContextValue : consumes dispatch
+    ResumeSwitcher ..> ResumeContextValue : consumes collection + dispatch

@@ -1,5 +1,6 @@
-import { useResume } from '../store/ResumeContext';
+import { useResume } from '../store/useResume';
 import { LAYOUT_PRESETS, computeLevel, totalContentLength } from '../utils/autoLayout';
+import { TEMPLATE_OPTIONS } from '../constants/templates';
 import type { FontStyle, TemplateId } from '../types/resume';
 
 const THEME_COLORS = [
@@ -9,12 +10,6 @@ const THEME_COLORS = [
   { value: '#6b21a8', label: '紫色' },
   { value: '#be123c', label: '玫红' },
   { value: '#374151', label: '深灰' },
-];
-
-const TEMPLATE_OPTIONS: { value: TemplateId; label: string }[] = [
-  { value: 'classic', label: '经典' },
-  { value: 'minimal', label: '简约' },
-  { value: 'creative', label: '创意' },
 ];
 
 export function StylePanel() {
@@ -30,10 +25,10 @@ export function StylePanel() {
         <div className="grid grid-cols-3 gap-2">
           {TEMPLATE_OPTIONS.map((opt) => (
             <button
-              key={opt.value}
-              onClick={() => dispatch({ type: 'SET_TEMPLATE', template: opt.value })}
-              className={`px-3 py-2 text-sm rounded-md border transition-colors ${
-                resume.template === opt.value
+              key={opt.id}
+              onClick={() => dispatch({ type: 'SET_TEMPLATE', template: opt.id })}
+              className={`px-2 py-2 text-xs rounded-md border transition-colors ${
+                resume.template === opt.id
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
               }`}

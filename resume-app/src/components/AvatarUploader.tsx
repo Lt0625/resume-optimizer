@@ -1,8 +1,8 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+﻿import { useState, useRef, useCallback, useEffect } from 'react';
 import ReactCrop, { centerCrop, makeAspectCrop, type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Image, Upload, X, RotateCw } from 'lucide-react';
-import { useResume } from '../store/ResumeContext';
+import { useResume } from '../store/useResume';
 
 export function AvatarUploader() {
   const { resume, dispatch } = useResume();

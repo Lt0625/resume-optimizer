@@ -155,9 +155,9 @@ export async function parseWord(file: File): Promise<string> {
     const msg = err instanceof Error ? err.message : String(err);
     logError('parseWord', `Word 解析失败: ${msg}`);
     if (msg.includes('not a valid docx') || msg.includes('unzip')) {
-      throw new Error('文件不是有效的 .docx 格式，请确认文件未损坏且为 Office 2007+ 格式');
+      throw new Error('文件不是有效的 .docx 格式，请确认文件未损坏且为 Office 2007+ 格式', { cause: err });
     }
-    throw new Error(`Word 文件解析失败: ${msg}`);
+    throw new Error(`Word 文件解析失败: ${msg}`, { cause: err });
   }
 }
 
@@ -193,9 +193,9 @@ export async function parsePDF(file: File): Promise<string> {
     const msg = err instanceof Error ? err.message : String(err);
     logError('parsePDF', `PDF 解析失败: ${msg}`);
     if (msg.includes('Invalid PDF') || msg.includes('corrupt')) {
-      throw new Error('PDF 文件已损坏或格式无效，请重新导出后上传');
+      throw new Error('PDF 文件已损坏或格式无效，请重新导出后上传', { cause: err });
     }
-    throw new Error(`PDF 文件解析失败: ${msg}`);
+    throw new Error(`PDF 文件解析失败: ${msg}`, { cause: err });
   }
 }
 
@@ -203,7 +203,7 @@ export async function parsePDF(file: File): Promise<string> {
 
 function htmlToText(html: string): string {
   // 将 <br>、<p>、<li>、<h1-h6> 替换为换行
-  let text = html
+  const text = html
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/p>/gi, '\n')
     .replace(/<li[^>]*>/gi, '• ')
@@ -224,7 +224,6 @@ function htmlToText(html: string): string {
 // ============ 统一解析入口 ============
 
 export async function parseResumeFile(file: File): Promise<{ text: string; format: string }> {
-  const totalStart = performance.now();
   log('parseResumeFile', `========== 开始解析文件: ${file.name} ==========`);
 
   // 1. 格式检测
@@ -256,7 +255,7 @@ export async function parseResumeFile(file: File): Promise<{ text: string; forma
     }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(msg);
+    throw new Error(msg, { cause: err });
   }
   const parseEnd = performance.now();
 

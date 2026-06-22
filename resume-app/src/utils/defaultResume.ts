@@ -1,7 +1,13 @@
-import type { Resume } from '../types/resume';
+import type { Resume, TemplateId } from '../types/resume';
+import type { ResumeCollection } from '../types/resumeStore';
+
+/** 默认简历 ID（固定值，用于初始简历） */
+export const DEFAULT_RESUME_ID = 'resume-default';
 
 export const defaultResume: Resume = {
+  id: DEFAULT_RESUME_ID,
   title: '我的简历',
+  category: '未分类',
   template: 'classic',
   themeColor: '#1e40af',
   fontStyle: 'sans',
@@ -64,9 +70,79 @@ export const defaultResume: Resume = {
     { id: 'sk-4', name: '性能优化', level: 4 },
   ],
   moduleOrder: ['experience', 'projects', 'education', 'skills'],
+  createdAt: Date.now(),
   updatedAt: Date.now(),
+};
+
+/** 默认简历集合（包含一份 defaultResume） */
+export const defaultCollection: ResumeCollection = {
+  version: 2,
+  resumes: { [DEFAULT_RESUME_ID]: defaultResume },
+  activeId: DEFAULT_RESUME_ID,
 };
 
 export function newId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/**
+ * 创建空白简历 — 所有内容字段为空，保留默认 moduleOrder
+ * @param template 模板 ID，默认 'classic'
+ * @param title 简历标题，默认 '未命名简历'
+ */
+export function createBlankResume(template: TemplateId = 'classic', title: string = '未命名简历', category: string = '未分类'): Resume {
+  const now = Date.now();
+  return {
+    id: newId('resume'),
+    title,
+    category,
+    template,
+    themeColor: '#1e40af',
+    fontStyle: 'sans',
+    showAvatar: true,
+    avatarShape: 'square',
+    layout: {
+      mode: 'auto',
+      level: 'standard',
+      manual: { fontSize: '10.5pt', lineHeight: 1.45, sectionGap: '0.9em', padding: '15mm' },
+    },
+    basic_info: {
+      name: '',
+      title: '',
+      email: '',
+      phone: '',
+      location: '',
+      summary: '',
+      avatar: '',
+    },
+    education: [],
+    experience: [],
+    projects: [],
+    skills: [],
+    moduleOrder: ['experience', 'projects', 'education', 'skills'],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * 复制简历 — 深拷贝源简历，重新生成 resume id 和所有条目 id
+ * @param source 源简历
+ * @returns 新的 Resume 对象，title 加 " (副本)" 后缀
+ */
+export function duplicateResume(source: Resume): Resume {
+  const now = Date.now();
+  return {
+    ...source,
+    id: newId('resume'),
+    title: `${source.title} (副本)`,
+    category: source.category,
+    // 重新生成所有条目 ID，避免跨简历 ID 冲突
+    education: source.education.map((e) => ({ ...e, id: newId('edu') })),
+    experience: source.experience.map((e) => ({ ...e, id: newId('exp') })),
+    projects: source.projects.map((p) => ({ ...p, id: newId('prj') })),
+    skills: source.skills.map((s) => ({ ...s, id: newId('sk') })),
+    createdAt: now,
+    updatedAt: now,
+  };
 }

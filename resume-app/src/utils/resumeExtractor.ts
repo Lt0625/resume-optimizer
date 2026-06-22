@@ -24,7 +24,7 @@ function logWarn(tag: string, msg: string) {
 
 const PATTERNS = {
   // 基本信息 - 支持各种分隔符
-  phone: /1[3-9]\d[\s\-]?\d{4}[\s\-]?\d{4}/,
+  phone: /1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}/,
   email: /[\w.-]+@[\w.-]+\.\w+/,
 };
 
@@ -44,9 +44,6 @@ const SECTION_HEADERS = {
     /专业技能/, /技能清单/, /技能特长/, /技术技能/, /个人技能/,
   ],
 };
-
-// 学历关键词
-const DEGREE_KEYWORDS = ['博士', '硕士', '本科', '大专', '高中', '中专'];
 
 // ============ 章节分割 ============
 
@@ -203,7 +200,7 @@ function extractEducation(sections: TextSection[]): ParsedResume['education'] {
     if (line.match(/教育经历|教育背景|学历/)) continue;
 
     // 匹配格式：学校 - 学历 - 专业  时间（第二组用贪婪匹配 + 日期前瞻，避免惰性量词过早停止）
-    const eduMatch = line.match(/(.+?)\s*[–—\-]\s*(博士|硕士|本科|大专|高中|中专)\s*[–—\-]\s*(.+?)(?=\s*\d{4}[.\-/]|\s*$)/);
+    const eduMatch = line.match(/(.+?)\s*[–—-]\s*(博士|硕士|本科|大专|高中|中专)\s*[–—-]\s*(.+?)(?=\s*\d{4}[.\-/]|\s*$)/);
 
     if (eduMatch) {
       // 提取日期（从原始行中单独匹配）
@@ -276,7 +273,7 @@ function extractExperience(sections: TextSection[]): ParsedResume['experience'] 
 
     // 尝试匹配"公司 - 职位  日期"格式的行
     // 策略：用 split 按 dash 分割，避免正则惰性量词问题
-    const dashParts = line.split(/\s*[–—\-]\s*/);
+    const dashParts = line.split(/\s*[–—-]\s*/);
     if (dashParts.length >= 2) {
       const company = dashParts[0].trim();
       const rest = dashParts.slice(1).join(' - ').trim();
@@ -352,7 +349,7 @@ function extractProjects(sections: TextSection[]): ParsedResume['projects'] {
     }
 
     // 尝试匹配"项目名 - 角色  日期"格式的行（用 split 避免惰性量词问题）
-    const dashParts = line.split(/\s*[–—\-·]\s*/);
+    const dashParts = line.split(/\s*[–—·-]\s*/);
     if (dashParts.length >= 2) {
       const name = dashParts[0].trim();
       const rest = dashParts.slice(1).join(' - ').trim();

@@ -7,6 +7,11 @@ body {
   background-color: #f1f5f9;
 }
 
+/* 深色模式 */
+.dark body {
+  background-color: #111827;
+}
+
 /* ==================== A4 纸张模拟 ==================== */
 .a4-paper {
   width: 210mm;
@@ -50,3 +55,9 @@ body {
     page-break-after: avoid;
   }
 }
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-in { animation: slide-in 0.25s ease-out; }

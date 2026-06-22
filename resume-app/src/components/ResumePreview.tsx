@@ -1,11 +1,20 @@
-import { useResume } from '../store/ResumeContext';
+﻿import { useResume } from '../store/useResume';
 import { computeLayout, layoutToCSSVars, getLayoutLabel, computeLevel, totalContentLength } from '../utils/autoLayout';
-import { ClassicTemplate, MinimalTemplate, CreativeTemplate } from './Templates';
+import { ClassicTemplate, MinimalTemplate, CreativeTemplate, TechBlueTemplate, ExecutiveTemplate } from './Templates';
 import { StylePanel } from './StylePanel';
 import { useState } from 'react';
+import type { Resume } from '../types/resume';
 
-export function ResumePreview() {
-  const { resume } = useResume();
+interface ResumePreviewProps {
+  /** 外部传入的简历数据（用于首页模板预览，不修改实际数据） */
+  externalResume?: Resume;
+  /** 仅预览模式：隐藏样式面板和排版信息 */
+  previewOnly?: boolean;
+}
+
+export function ResumePreview({ externalResume, previewOnly = false }: ResumePreviewProps) {
+  const ctx = useResume();
+  const resume = externalResume ?? ctx.resume;
   const layoutConfig = computeLayout(resume);
   const styleVars = layoutToCSSVars(layoutConfig);
   const fontStack =
@@ -23,6 +32,12 @@ export function ResumePreview() {
     case 'creative':
       templateNode = <CreativeTemplate resume={resume} color={resume.themeColor} />;
       break;
+    case 'tech-blue':
+      templateNode = <TechBlueTemplate resume={resume} color={resume.themeColor} />;
+      break;
+    case 'executive':
+      templateNode = <ExecutiveTemplate resume={resume} color={resume.themeColor} />;
+      break;
     case 'classic':
     default:
       templateNode = <ClassicTemplate resume={resume} color={resume.themeColor} />;
@@ -35,35 +50,37 @@ export function ResumePreview() {
   return (
     <>
       <div className="flex flex-col items-center gap-2">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <button
-            onClick={() => setShowStylePanel(!showStylePanel)}
-            className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border transition-colors ${
-              showStylePanel
-                ? 'bg-blue-50 border-blue-400 text-blue-700'
-                : 'bg-white border-gray-300 text-gray-700 hover:border-blue-400'
-            }`}
-          >
-            <span
-              className="w-3 h-3 rounded-full border border-gray-300"
-              style={{ background: resume.themeColor }}
-            />
-            样式
-          </button>
-          <span>
-            排版：<span className="font-medium text-gray-700">{getLayoutLabel(autoLevel)}</span>
-          </span>
-          <span>·</span>
-          <span>
-            字号 <span className="font-medium text-gray-700">{layoutConfig.fontSize}</span>
-          </span>
-          <span>·</span>
-          <span>
-            行距 <span className="font-medium text-gray-700">{layoutConfig.lineHeight}</span>
-          </span>
-        </div>
+        {!previewOnly && (
+          <div className="flex items-center gap-2 text-xs text-gray-500">
+            <button
+              onClick={() => setShowStylePanel(!showStylePanel)}
+              className={`flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border transition-colors ${
+                showStylePanel
+                  ? 'bg-blue-50 border-blue-400 text-blue-700'
+                  : 'bg-white border-gray-300 text-gray-700 hover:border-blue-400'
+              }`}
+            >
+              <span
+                className="w-3 h-3 rounded-full border border-gray-300"
+                style={{ background: resume.themeColor }}
+              />
+              样式
+            </button>
+            <span>
+              排版：<span className="font-medium text-gray-700">{getLayoutLabel(autoLevel)}</span>
+            </span>
+            <span>·</span>
+            <span>
+              字号 <span className="font-medium text-gray-700">{layoutConfig.fontSize}</span>
+            </span>
+            <span>·</span>
+            <span>
+              行距 <span className="font-medium text-gray-700">{layoutConfig.lineHeight}</span>
+            </span>
+          </div>
+        )}
 
-        {exceedsLimit && (
+        {exceedsLimit && !previewOnly && (
           <div className="w-full max-w-[600px] bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800">
             <div className="flex items-start gap-2">
               <span className="font-bold">⚠️</span>
@@ -87,15 +104,15 @@ export function ResumePreview() {
           style={{
             ...styleVars,
             fontFamily: fontStack,
-            ['--page-padding' as any]: layoutConfig.padding,
+            ['--page-padding' as string]: layoutConfig.padding,
           }}
         >
           {templateNode}
         </div>
       </div>
 
-      {/* Side Style Panel */}
-      {showStylePanel && (
+      {/* Side Style Panel — 仅在非预览模式显示 */}
+      {!previewOnly && showStylePanel && (
         <div className="no-print fixed top-16 right-4 w-72 bg-white rounded-lg border border-gray-200 shadow-xl p-4 z-40 max-h-[80vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-gray-800">样式设置</h3>
@@ -110,7 +127,7 @@ export function ResumePreview() {
         </div>
       )}
 
-      {showStylePanel && (
+      {!previewOnly && showStylePanel && (
         <div
           className="no-print fixed inset-0 bg-black/20 z-30"
           onClick={() => setShowStylePanel(false)}

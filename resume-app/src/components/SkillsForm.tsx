@@ -1,4 +1,4 @@
-import { useResume } from '../store/ResumeContext';
+import { useResume } from '../store/useResume';
 
 export function SkillsForm() {
   const { resume, dispatch } = useResume();

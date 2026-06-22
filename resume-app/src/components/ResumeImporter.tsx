@@ -12,6 +12,13 @@ interface ResumeImporterProps {
 
 type ImportStep = 'upload' | 'parsing' | 'done' | 'error';
 
+const SUPPORTED_TYPES = [
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+];
+const MAX_SIZE = 5 * 1024 * 1024;
+
 export function ResumeImporter({ onImport, onClose }: ResumeImporterProps) {
   const [step, setStep] = useState<ImportStep>('upload');
   const [error, setError] = useState('');
@@ -21,13 +28,6 @@ export function ResumeImporter({ onImport, onClose }: ResumeImporterProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [enhanceProgress, setEnhanceProgress] = useState('');
-
-  const SUPPORTED_TYPES = [
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'text/plain',
-  ];
-  const MAX_SIZE = 5 * 1024 * 1024;
 
   const handleFile = useCallback(
     async (file: File) => {

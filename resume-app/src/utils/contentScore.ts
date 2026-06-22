@@ -1,7 +1,7 @@
-import type { ContentScore } from '../types/resume';
+﻿import type { ContentScore } from '../types/resume';
 
 const STRONG_VERBS = [
-  '主导', '独立设计', '独立负责', '独立开发', '负责',
+  '主导', '独立设计', '独立负责', '独立开发',
   '搭建', '设计', '实现', '优化', '重构', '推动',
   '协调', '引入', '设计并开发', '统筹', '落地',
   '构建', '开发', '整合', '带领',
