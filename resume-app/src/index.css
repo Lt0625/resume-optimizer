@@ -7,11 +7,6 @@ body {
   background-color: #f1f5f9;
 }
 
-/* 深色模式 */
-.dark body {
-  background-color: #111827;
-}
-
 /* ==================== A4 纸张模拟 ==================== */
 .a4-paper {
   width: 210mm;

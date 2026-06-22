@@ -1,5 +1,5 @@
 import type { Resume } from '../types/resume';
-import { scoreBullet } from './contentScore';
+import { scoreContent as scoreBullet } from './contentScore';
 
 interface HealthScore {
   total: number;

@@ -11,7 +11,6 @@ const WEAK_VERBS = ['负责', '参与', '协助', '帮忙', '跟进'];
 
 export function scoreContent(text: string): ContentScore {
   const trimmed = text.trim();
-  const score = 100;
   const issues: string[] = [];
 
   if (!trimmed) return { score: 0, issues: ['内容为空'] };
@@ -20,7 +19,6 @@ export function scoreContent(text: string): ContentScore {
   const startsWithStrong = STRONG_VERBS.some((v) => trimmed.startsWith(v));
   if (!startsWithStrong) {
     issues.push('建议使用强动词开头（如"主导/独立设计/优化/搭建"）');
-    score - 25;
   }
 
   // 含数字

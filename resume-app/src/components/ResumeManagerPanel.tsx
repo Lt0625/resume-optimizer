@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   X, Plus, Search, Copy, Trash2, Edit2, Check, FolderOpen,
@@ -127,14 +127,14 @@ export function ResumeManagerPanel({ onClose }: { onClose: () => void }) {
     <>
       {/* 遮罩层 */}
       <div
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* 面板主体 */}
-      <div className="fixed inset-0 z-50 flex items-start justify-center p-4 md:p-8 pointer-events-none">
+      <div className="fixed inset-0 z-[71] flex items-start justify-center p-4 md:p-8 overflow-auto">
         <div
-          className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col pointer-events-auto"
+          className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col mt-8 md:mt-16"
           onClick={(e) => e.stopPropagation()}
         >
           {/* 头部 */}

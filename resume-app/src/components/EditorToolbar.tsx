@@ -1,8 +1,6 @@
-import { Printer, RotateCcw, FileDown, Eye, ChevronRight, Upload, Layers, FileJson, Undo2, Redo2, Sun, Moon, Monitor, Activity, ChevronDown, ChevronUp } from 'lucide-react';
+import { Printer, RotateCcw, FileDown, Eye, ChevronRight, Upload, Layers, FileJson, Undo2, Redo2, Activity } from 'lucide-react';
 import { useState, useRef } from 'react';
 import { useResume } from '../store/useResume';
-import { useTheme } from '../store/ThemeContext';
-import { useCollapse } from '../store/CollapseContext';
 import { Link } from 'react-router-dom';
 import { ResumeImporter } from './ResumeImporter';
 import { ResumeSwitcher } from './ResumeSwitcher';
@@ -15,12 +13,9 @@ import type { ParsedResume } from '../utils/resumeParser';
 
 export function EditorToolbar() {
   const { collection, dispatch, undoCount, redoCount } = useResume();
-  const { theme, setTheme, resolvedTheme } = useTheme();
-  const { allCollapsed, toggleAll } = useCollapse();
   const { showToast } = useToast();
   const [showImporter, setShowImporter] = useState(false);
   const [showManager, setShowManager] = useState(false);
-  const [showThemeMenu, setShowThemeMenu] = useState(false);
   const [showHealthReport, setShowHealthReport] = useState(false);
   const [pendingImport, setPendingImport] = useState<ParsedResume | null>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
@@ -34,7 +29,6 @@ export function EditorToolbar() {
     }
   };
 
-  // 撤销/重做
   const handleUndo = () => {
     if (undoCount > 0) {
       dispatch({ type: 'UNDO' });
@@ -49,7 +43,6 @@ export function EditorToolbar() {
     }
   };
 
-  // 导出 JSON
   const handleExportJson = () => {
     const success = exportToJson(collection);
     if (success) {
@@ -59,7 +52,6 @@ export function EditorToolbar() {
     }
   };
 
-  // 导入 JSON
   const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -71,16 +63,13 @@ export function EditorToolbar() {
     } else {
       showToast(result.error || '导入失败', 'error');
     }
-    // 清空 input 以允许重复导入同一文件
     e.target.value = '';
   };
 
-  // 导入简历 — 先存储解析结果，弹出选择模式的对话框
   const handleImport = (data: ParsedResume) => {
     setPendingImport(data);
   };
 
-  // 确认导入
   const handleConfirmImport = (mode: 'replace' | 'merge') => {
     if (!pendingImport) return;
     dispatch({ type: 'IMPORT_RESUME', data: pendingImport, mode });
@@ -90,62 +79,24 @@ export function EditorToolbar() {
 
   return (
     <>
-      <header className="no-print bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-30 shadow-sm">
+      <header className="no-print bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
         <div className="px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <Link to="/" className="flex items-center gap-2 text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400">
-              <Eye size={20} className="text-blue-600 dark:text-blue-400" />
+            <Link to="/" className="flex items-center gap-2 text-gray-700 hover:text-blue-600">
+              <Eye size={20} className="text-blue-600" />
               <span className="font-semibold text-base">自动简历</span>
             </Link>
-            <ChevronRight size={14} className="text-gray-400 dark:text-gray-500" />
+            <ChevronRight size={14} className="text-gray-400" />
             <ResumeSwitcher />
           </div>
 
           <div className="flex items-center gap-2">
-            {/* 主题切换按钮 */}
-            <div className="relative">
-              <button
-                onClick={() => setShowThemeMenu(!showThemeMenu)}
-                className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
-                title="切换主题"
-              >
-                {resolvedTheme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}
-              </button>
-              {showThemeMenu && (
-                <div className="absolute right-0 top-full mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50 min-w-[120px]">
-                  <button
-                    onClick={() => { setTheme('light'); setShowThemeMenu(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left ${theme === 'light' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-                  >
-                    <Sun size={14} />
-                    浅色
-                  </button>
-                  <button
-                    onClick={() => { setTheme('dark'); setShowThemeMenu(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left ${theme === 'dark' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-                  >
-                    <Moon size={14} />
-                    深色
-                  </button>
-                  <button
-                    onClick={() => { setTheme('system'); setShowThemeMenu(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-sm text-left ${theme === 'system' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
-                  >
-                    <Monitor size={14} />
-                    系统
-                  </button>
-                </div>
-              )}
-            </div>
-            
-            {/* 保存状态指示器 */}
             <SaveStatus />
             
-            {/* 撤销/重做按钮 */}
             <button
               onClick={handleUndo}
               disabled={undoCount === 0}
-              className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-700"
+              className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:border-blue-400 hover:text-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               title={`撤销 (${undoCount} 步可用) Ctrl+Z`}
             >
               <Undo2 size={14} />
@@ -154,27 +105,16 @@ export function EditorToolbar() {
             <button
               onClick={handleRedo}
               disabled={redoCount === 0}
-              className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-700"
+              className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:border-blue-400 hover:text-blue-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               title={`重做 (${redoCount} 步可用) Ctrl+Y`}
             >
               <Redo2 size={14} />
               {redoCount > 0 && <span className="text-xs text-gray-400">{redoCount}</span>}
             </button>
             
-            {/* 折叠/展开按钮 */}
-            <button
-              onClick={toggleAll}
-              className="flex items-center gap-1 text-sm px-2 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-blue-400 hover:text-blue-600 dark:hover:border-blue-500 dark:hover:text-blue-400 transition-colors"
-              title={allCollapsed ? '展开所有表单区块' : '折叠所有表单区块'}
-            >
-              {allCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-              {allCollapsed ? '展开' : '折叠'}
-            </button>
-            
-            {/* 简历管理按钮 — 醒目入口 */}
             <button
               onClick={() => setShowManager(true)}
-              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 hover:border-blue-300 dark:hover:border-blue-600 transition-colors font-medium"
+              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-colors font-medium"
               title="管理所有简历"
             >
               <Layers size={14} />
@@ -188,7 +128,6 @@ export function EditorToolbar() {
               <Upload size={14} />
               导入简历
             </button>
-            {/* JSON 导入导出 */}
             <button
               onClick={handleExportJson}
               className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:border-green-400 hover:text-green-600 transition-colors"
@@ -226,10 +165,9 @@ export function EditorToolbar() {
               <FileDown size={14} />
               导出 PDF
             </button>
-            {/* 健康度报告按钮 */}
             <button
               onClick={() => setShowHealthReport(true)}
-              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-green-400 hover:text-green-600 dark:hover:border-green-500 dark:hover:text-green-400 transition-colors"
+              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border border-gray-300 text-gray-700 hover:border-green-400 hover:text-green-600 transition-colors"
               title="查看简历健康度报告"
             >
               <Activity size={14} />
@@ -256,10 +194,9 @@ export function EditorToolbar() {
         <HealthReport onClose={() => setShowHealthReport(false)} />
       )}
 
-      {/* 导入模式选择对话框 — 替代原生 confirm() */}
       {pendingImport && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50"
           onClick={() => setPendingImport(null)}
         >
           <div
@@ -272,7 +209,6 @@ export function EditorToolbar() {
                 简历解析完成，请选择如何处理导入的内容：
               </p>
 
-              {/* 替换模式 */}
               <button
                 onClick={() => handleConfirmImport('replace')}
                 className="w-full flex items-start gap-3 px-4 py-3 mb-3 rounded-lg border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all text-left group"
@@ -288,7 +224,6 @@ export function EditorToolbar() {
                 </div>
               </button>
 
-              {/* 合并模式 */}
               <button
                 onClick={() => handleConfirmImport('merge')}
                 className="w-full flex items-start gap-3 px-4 py-3 mb-3 rounded-lg border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition-all text-left group"
@@ -304,7 +239,6 @@ export function EditorToolbar() {
                 </div>
               </button>
 
-              {/* 取消 */}
               <button
                 onClick={() => setPendingImport(null)}
                 className="w-full px-4 py-2.5 text-sm text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"

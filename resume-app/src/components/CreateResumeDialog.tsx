@@ -32,11 +32,13 @@ export function CreateResumeDialog({ onClose, onCreated }: CreateResumeDialogPro
 
   const resumeList = Object.values(collection.resumes).sort((a, b) => b.updatedAt - a.updatedAt);
 
+  // 当切换到复制模式且未选择来源简历时，自动选择第一个
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (mode === 'copy' && !copyFromId && resumeList.length > 0) {
       setCopyFromId(resumeList[0].id);
     }
-  }, [mode, copyFromId, resumeList]);
+  }, [mode, resumeList]);
 
   useEffect(() => {
     if (pendingNavigate.current && collection.activeId !== prevActiveId.current) {
@@ -68,7 +70,7 @@ export function CreateResumeDialog({ onClose, onCreated }: CreateResumeDialogPro
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50"
       onClick={onClose}
     >
       <div
